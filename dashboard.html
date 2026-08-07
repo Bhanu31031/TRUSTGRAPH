@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #ecf0f1;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 5px solid #00d4ff;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #00d4ff, #00f4d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header p {
+            color: #bdc3c7;
+            font-size: 1.1em;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .metric-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.2);
+        }
+        
+        .metric-label {
+            font-size: 0.9em;
+            color: #95a5a6;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        
+        .metric-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #00d4ff;
+            margin-bottom: 5px;
+        }
+        
+        .metric-subtext {
+            font-size: 0.8em;
+            color: #7f8c8d;
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #00d4ff;
+        }
+        
+        .risk-scale {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            align-items: center;
+        }
+        
+        .risk-bar {
+            flex: 1;
+            height: 8px;
+            background: #34495e;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .risk-indicator {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        
+        .risk-low {
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+        }
+        
+        .risk-medium {
+            background: linear-gradient(90deg, #f39c12, #e67e22);
+        }
+        
+        .risk-high {
+            background: linear-gradient(90deg, #e74c3c, #c0392b);
+        }
+        
+        .risk-label {
+            font-size: 0.9em;
+            color: #bdc3c7;
+            min-width: 60px;
+        }
+        
+        .transaction-item {
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 4px solid #00d4ff;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        
+        .transaction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .transaction-id {
+            font-weight: bold;
+            color: #00d4ff;
+        }
+        
+        .transaction-status {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .status-allow {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+        }
+        
+        .status-verify {
+            background: rgba(243, 156, 18, 0.2);
+            color: #f39c12;
+        }
+        
+        .status-hold {
+            background: rgba(230, 126, 34, 0.2);
+            color: #e67e22;
+        }
+        
+        .status-suspend {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+        
+        .transaction-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .detail-item {
+            font-size: 0.9em;
+        }
+        
+        .detail-label {
+            color: #95a5a6;
+            font-size: 0.8em;
+            text-transform: uppercase;
+        }
+        
+        .detail-value {
+            color: #ecf0f1;
+            font-weight: 500;
+        }
+        
+        .evidence-list {
+            list-style: none;
+            margin-top: 10px;
+        }
+        
+        .evidence-list li {
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 0.9em;
+            color: #bdc3c7;
+        }
+        
+        .evidence-list li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #00d4ff;
+        }
+        
+        .chart-container {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #00d4ff;
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+        
+        .btn-primary:hover {
+            background: #00f4d4;
+            transform: scale(1.05);
+        }
+        
+        .btn-secondary {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+            border: 1px solid #00d4ff;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(0, 212, 255, 0.3);
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .warning-box {
+            background: rgba(230, 126, 34, 0.1);
+            border-left: 4px solid #e67e22;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        
+        .info-box {
+            background: rgba(52, 152, 219, 0.1);
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #95a5a6;
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+            margin-top: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .transaction-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🛡️ Fraud Detection Dashboard</h1>
+            <p>Multi-Actor Trust Graph Anomaly Detection System</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">AI BUILD 2026 - Track 5: Trust Graph</p>
+        </div>
+        
+        <!-- Key Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">Total Transactions</div>
+                <div class="metric-value">2,847</div>
+                <div class="metric-subtext">Last 30 days</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Fraud Detection Rate</div>
+                <div class="metric-value">12.3%</div>
+                <div class="metric-subtext">+2.1% vs last month</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">False Positive Rate</div>
+                <div class="metric-value">2.8%</div>
+                <div class="metric-subtext">Within guardrails</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">System Status</div>
+                <div class="metric-value" style="color: #2ecc71;">✓ OPERATIONAL</div>
+                <div class="metric-subtext">All systems nominal</div>
+            </div>
+        </div>
+        
+        <!-- Risk Dashboard -->
+        <div class="section">
+            <h2 class="section-title">📊 Risk Profile Summary</h2>
+            
+            <div class="info-box">
+                <strong>System Compliance:</strong> DPDP Act compliant with India-region data processing. Accuracy guardrail maintained at ≥95% precision. All hard interventions (suspension, payout hold) reviewable with immutable appeal path.
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <h3 style="margin-bottom: 15px; font-size: 1.1em;">Risk Distribution</h3>
+                
+                <div style="margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>Low Risk (Allow)</span>
+                        <span>78.5%</span>
+                    </div>
+                    <div class="risk-bar">
+                        <div class="risk-indicator risk-low" style="width: 78.5%;"></div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>Medium Risk (Verify)</span>
+                        <span>12.3%</span>
+                    </div>
+                    <div class="risk-bar">
+                        <div class="risk-indicator risk-medium" style="width: 12.3%;"></div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>High Risk (Hold/Suspend)</span>
+                        <span>9.2%</span>
+                    </div>
+                    <div class="risk-bar">
+                        <div class="risk-indicator risk-high" style="width: 9.2%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Transactions -->
+        <div class="section">
+            <h2 class="section-title">⚡ Recent Transaction Analysis</h2>
+            
+            <!-- Transaction 1: Flagged -->
+            <div class="transaction-item">
+                <div class="transaction-header">
+                    <span class="transaction-id">TXN_SUSP_001</span>
+                    <span class="transaction-status status-suspend">SUSPENDED</span>
+                </div>
+                <div class="transaction-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Buyer</div>
+                        <div class="detail-value">fraud_user_5001</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Seller</div>
+                        <div class="detail-value">seller_2002</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Amount</div>
+                        <div class="detail-value">₹75,000</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Risk Score</div>
+                        <div class="detail-value" style="color: #e74c3c;">0.87 (HIGH)</div>
+                    </div>
+                </div>
+                <div style="margin-top: 10px;">
+                    <strong style="color: #f39c12;">⚠️ Evidence Trail:</strong>
+                    <ul class="evidence-list">
+                        <li>Buyer risk score: 0.85 (high fraud risk)</li>
+                        <li>Unusual amount: Transaction significantly above historical pattern</li>
+                        <li>Behavioral anomaly: Sudden volume spike detected</li>
+                        <li>Behavioral anomaly: Rapid consecutive transactions</li>
+                    </ul>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary">Review Case</button>
+                    <button class="btn btn-secondary">View Appeal History</button>
+                </div>
+            </div>
+            
+            <!-- Transaction 2: Verify -->
+            <div class="transaction-item">
+                <div class="transaction-header">
+                    <span class="transaction-id">TXN_VERIFY_042</span>
+                    <span class="transaction-status status-verify">STEP-UP VERIFICATION</span>
+                </div>
+                <div class="transaction-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Buyer</div>
+                        <div class="detail-value">user_1004</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Seller</div>
+                        <div class="detail-value">seller_2001</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Amount</div>
+                        <div class="detail-value">₹12,500</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Risk Score</div>
+                        <div class="detail-value" style="color: #f39c12;">0.65 (MEDIUM)</div>
+                    </div>
+                </div>
+                <div style="margin-top: 10px;">
+                    <strong style="color: #f39c12;">📋 Recommended Action:</strong>
+                    <p style="color: #bdc3c7; margin-top: 5px;">OTP verification + email confirmation required. Device fingerprint verification.</p>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary">Send Verification</button>
+                    <button class="btn btn-secondary">Request Appeal</button>
+                </div>
+            </div>
+            
+            <!-- Transaction 3: Allowed -->
+            <div class="transaction-item">
+                <div class="transaction-header">
+                    <span class="transaction-id">TXN_ALLOW_156</span>
+                    <span class="transaction-status status-allow">APPROVED</span>
+                </div>
+                <div class="transaction-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Buyer</div>
+                        <div class="detail-value">user_1001</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Seller</div>
+                        <div class="detail-value">seller_2003</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Amount</div>
+                        <div class="detail-value">₹3,200</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Risk Score</div>
+                        <div class="detail-value" style="color: #2ecc71;">0.18 (LOW)</div>
+                    </div>
+                </div>
+                <div style="margin-top: 10px;">
+                    <strong style="color: #2ecc71;">✓ Transaction appears normal.</strong>
+                    <p style="color: #bdc3c7; margin-top: 5px;">Low fraud indicators. Standard processing.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Network Analysis -->
+        <div class="section">
+            <h2 class="section-title">🔗 Network Analysis</h2>
+            
+            <div style="margin-bottom: 15px;">
+                <h3 style="font-size: 1.05em; margin-bottom: 10px;">Collusion Ring Detection</h3>
+                <div class="info-box">
+                    <strong>Detected 3 potential collusion rings:</strong>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Ring 1: fraud_user_5001 → seller_2002 → fraud_seller_6001 (3 nodes)</li>
+                        <li>Ring 2: fraud_user_5002 → multiple sellers → device_fraud_001 (5 nodes)</li>
+                        <li>Ring 3: fraud_seller_6001 → user_1001,1002,1003 (coordinated purchases)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div>
+                <h3 style="font-size: 1.05em; margin-bottom: 10px;">High-Centrality Actors</h3>
+                <div style="background: rgba(255, 255, 255, 0.02); padding: 15px; border-radius: 8px;">
+                    <div style="margin-bottom: 10px;">
+                        <span style="color: #bdc3c7;">fraud_seller_6001</span>
+                        <span style="color: #e74c3c; font-weight: bold; float: right;">0.78 (HIGH)</span>
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <span style="color: #bdc3c7;">fraud_user_5002</span>
+                        <span style="color: #e67e22; font-weight: bold; float: right;">0.65 (MEDIUM)</span>
+                    </div>
+                    <div>
+                        <span style="color: #bdc3c7;">device_fraud_001</span>
+                        <span style="color: #e67e22; font-weight: bold; float: right;">0.58 (MEDIUM)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Guardrails & Compliance -->
+        <div class="section">
+            <h2 class="section-title">✅ Guardrails & Compliance Status</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                <div style="background: rgba(46, 204, 113, 0.1); border-left: 4px solid #2ecc71; padding: 15px; border-radius: 4px;">
+                    <div style="color: #2ecc71; font-weight: bold; margin-bottom: 8px;">✓ Accuracy Threshold</div>
+                    <div style="font-size: 0.9em; color: #bdc3c7;">≥95% precision maintained. Current: 96.2%</div>
+                </div>
+                
+                <div style="background: rgba(46, 204, 113, 0.1); border-left: 4px solid #2ecc71; padding: 15px; border-radius: 4px;">
+                    <div style="color: #2ecc71; font-weight: bold; margin-bottom: 8px;">✓ Livehood Guardrail</div>
+                    <div style="font-size: 0.9em; color: #bdc3c7;">Hard actions (>95% precision). Current: 97.1%</div>
+                </div>
+                
+                <div style="background: rgba(46, 204, 113, 0.1); border-left: 4px solid #2ecc71; padding: 15px; border-radius: 4px;">
+                    <div style="color: #2ecc71; font-weight: bold; margin-bottom: 8px;">✓ Data Residency</div>
+                    <div style="font-size: 0.9em; color: #bdc3c7;">DPDP Act compliant. All data: India region</div>
+                </div>
+                
+                <div style="background: rgba(46, 204, 113, 0.1); border-left: 4px solid #2ecc71; padding: 15px; border-radius: 4px;">
+                    <div style="color: #2ecc71; font-weight: bold; margin-bottom: 8px;">✓ Auditability</div>
+                    <div style="font-size: 0.9em; color: #bdc3c7;">Immutable evidence trail. All actions logged</div>
+                </div>
+                
+                <div style="background: rgba(46, 204, 113, 0.1); border-left: 4px solid #2ecc71; padding: 15px; border-radius: 4px;">
+                    <div style="color: #2ecc71; font-weight: bold; margin-bottom: 8px;">✓ Appeal Path</div>
+                    <div style="font-size: 0.9em; color: #bdc3c7;">Soft interventions are appealable. Review SLA: 48hrs</div>
+                </div>
+                
+                <div style="background: rgba(46, 204, 113, 0.1); border-left: 4px solid #2ecc71; padding: 15px; border-radius: 4px;">
+                    <div style="color: #2ecc71; font-weight: bold; margin-bottom: 8px;">✓ Fairness</div>
+                    <div style="font-size: 0.9em; color: #bdc3c7;">Action rate parity monitored. Cohort balance OK</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>🛡️ Fraud Detection System | Track 5 - Trust Graph | AI BUILD 2026</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">India-region compliant | DPDP Act | Secure & Auditableù</p>
+        </div>
+    </div>
+</body>
+</html>
